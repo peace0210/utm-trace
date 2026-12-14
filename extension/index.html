@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>UTM Trace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 1 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="warning" viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01"/><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="linkIcon" viewBox="0 0 24 24"><path d="m10 14 4-4m-7 1-2 2a4 4 0 0 0 6 6l3-3m3-3 2-2a4 4 0 0 0-6-6l-3 3"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></symbol>
+</svg>
+<header><div class="wrap nav">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#093d36"/><path d="M7 11h7c6 0 3 14 10 14h4m-5-5 5 5-5 5" fill="none" stroke="#b1ed81" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 25h5c7 0 4-14 11-14h5m-5-5 5 5-5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>UTM Trace</div>
+  <div class="spacer"></div>
+  <span class="safe"><svg class="icon"><use href="#lock"/></svg><span data-t="local"></span></span>
+  <button id="guide" class="quiet"><svg class="icon"><use href="#help"/></svg><span data-t="help"></span></button>
+  <button id="lang" class="outline">EN</button>
+</div></header>
+<main class="wrap">
+  <div class="intro"><div><h1 data-t="title"></h1><p data-t="desc"></p></div>
+    <div class="actions"><button id="reset" class="quiet"><svg class="icon"><use href="#restart"/></svg><span data-t="example"></span></button><button id="clear" class="quiet" data-t="clear"></button></div>
+  </div>
+  <section class="card entry">
+    <div class="inputGrid">
+      <div class="side">
+        <div class="row"><label for="source" class="label"><span class="num">1</span><span data-t="source"></span></label>
+          <button class="quiet" id="current" hidden data-t="current"></button></div>
+        <textarea id="source" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://example.com/?utm_source=google&amp;utm_medium=cpc"></textarea>
+      </div>
+      <span class="direction"><svg class="icon"><use href="#arrow"/></svg></span>
+      <div class="side">
+        <div class="row"><span class="label"><span class="num">2</span><span data-t="target" id="targetLabel"></span></span>
+          <div class="tabs" role="group" aria-labelledby="targetLabel">
+            <button id="live" hidden data-t="live"></button>
+            <button id="markup" data-t="markup"></button>
+            <button id="dest" data-t="dest"></button>
+          </div>
+        </div>
+        <textarea id="target" autocomplete="off" spellcheck="false" autocapitalize="off" aria-labelledby="targetLabel"></textarea>
+        <div id="liveInfo" hidden><svg class="icon"><use href="#linkIcon"/></svg><span data-t="liveInfo"></span></div>
+      </div>
+    </div>
+    <div class="row tools">
+      <button id="settings" class="quiet" aria-expanded="false" aria-controls="opts"><svg class="icon"><use href="#tune"/></svg><span data-t="settings"></span><span id="ruleDot" hidden>●</span></button>
+      <button id="run" class="primary"><span data-t="run"></span><svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+    <div id="opts" hidden>
+      <label for="rules" data-t="map"></label>
+      <textarea id="rules" placeholder="utm_campaign=campaign_id&#10;sample_ref" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+  </section>
+  <section class="card results" id="results" hidden>
+    <div class="row summary">
+      <h2 data-t="summary"></h2>
+      <span id="score" aria-live="polite"></span>
+      <div class="spacer"></div>
+      <label class="reveal"><input type="checkbox" id="reveal"><span data-t="show"></span></label>
+      <button id="copy" class="outline"><svg class="icon"><use href="#copyIcon"/></svg><span data-t="copy"></span></button>
+    </div>
+    <div class="meta"><span class="sampleTag" data-t="sample" id="sample" hidden></span>
+      <select id="form" hidden></select><span id="note"></span>
+    </div>
+    <div class="measure" aria-hidden="true"><div id="bar"></div></div>
+    <table><thead><tr><th data-t="param"></th><th data-t="expected"></th><th data-t="actual"></th><th data-t="state"></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="foot" data-t="foot"></p>
+  </section>
+  <p id="message" role="status"></p>
+  <footer><span>UTM Trace &nbsp; / &nbsp; v0.1.1</span><span data-t="offline"></span></footer>
+</main>
+<dialog id="manual">
+  <h2 data-t="help"></h2><ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+  <p data-t="privacy"></p><button id="close" class="primary" data-t="close"></button>
+</dialog>
+<dialog id="copyDialog">
+  <label for="plain" data-t="manualCopy"></label>
+  <textarea readonly id="plain"></textarea><button id="done" class="primary" data-t="close"></button>
+</dialog>
+<script src="trace.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
