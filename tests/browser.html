@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>UTM Trace · DOM checks</title>
+<h1>DOM checks</h1>
+<p id="result">Running…</p>
+<ol id="log"></ol>
+<form id="one">
+  <input name="utm_source" type="hidden" value="news">
+  <input name="utm_medium" type="text" value="manual">
+  <input name="unrelated" type="hidden" value="ignored">
+  <fieldset disabled><input name="gclid" type="hidden" value="x"></fieldset>
+</form>
+<form id="two"><input name="utm_source" type="hidden" value="other"></form>
+<input form="one" name="utm_campaign" type="hidden" value="spring">
+<script src="../extension/trace.js"></script>
+<script>
+const keys = ['utm_source', 'utm_medium', 'utm_campaign','gclid'];
+const tests = [];
+function eq(name, actual, expected) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  const item = document.createElement('li');
+  item.textContent = (ok ? 'PASS ' : 'FAIL ') + name;
+  document.querySelector('#log').append(item);
+  tests.push(ok);
+}
+const live = Trace.collect(keys);
+eq('two independent forms', live.length, 2);
+eq('only requested hidden fields, form attribute, disabled fieldset', live[0],
+  [['utm_source','news',false],['gclid','x',true],['utm_campaign','spring',false]]);
+eq('second form',live[1],[['utm_source','other',false]]);
+const template = document.createElement('template');
+template.innerHTML = '<form id="a"></form><input form="a" name="gclid" type="hidden" value="b">';
+eq('detached external control',Trace.collect(keys, template.content, true),[[['gclid','b',false]]]);
+template.innerHTML = '<input name="utm_source" type="hidden" value="a&amp;b">';
+eq('detached hidden fragment',Trace.collect(keys,template.content,true),[[['utm_source','a&b',false]]]);
+document.querySelector('input[name="utm_source"]').value='after-render';
+eq('recheck dynamic input',Trace.collect(keys)[0][0][1],'after-render');
+document.querySelector('#result').textContent=tests.filter(Boolean).length+'/'+tests.length+' passed';
+</script>
+</html>
